@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mongoose ODM Example</title>
+</head>
+<body>
+    <h1>Blog Posts</h1>
+
+    <form id="post-form">
+        <input type="text" id="title" placeholder="Title" required>
+        <input type="text" id="author" placeholder="Author" required>
+        <textarea id="content" placeholder="Content" required></textarea>
+        <button type="submit">Add Post</button>
+    </form>
+
+    <div id="posts-container"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const postsContainer = document.getElementById('posts-container');
+            const postForm = document.getElementById('post-form');
+
+            const fetchAndDisplayPosts = async () => {
+                const response = await fetch('/api/posts');
+                const posts = await response.json();
+                postsContainer.innerHTML = '';
+                posts.forEach(post => {
+                    const postDiv = document.createElement('div');
+                    postDiv.innerHTML = `
+                        <h3>${post.title}</h3>
+                        <p>By ${post.author}</p>
+                        <p>${post.content}</p>
+                        <hr>
+                    `;
+                    postsContainer.appendChild(postDiv);
+                });
+            };
+
+            postForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const title = document.getElementById('title').value;
+                const author = document.getElementById('author').value;
+                const content = document.getElementById('content').value;
+
+                const response = await fetch('/api/posts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, author, content }),
+                });
+
+                if (response.ok) {
+                    postForm.reset();
+                    fetchAndDisplayPosts();
+                } else {
+                    alert('Error adding post. Please fill all fields.');
+                }
+            });
+
+            fetchAndDisplayPosts();
+        });
+    </script>
+</body>
+</html>
